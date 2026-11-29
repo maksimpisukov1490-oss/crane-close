@@ -195,73 +195,82 @@ Node {
 
         visible: fx.effect === "pagecurl"
 
-        readonly property real fade: fx.q < 0.55 ? 1 : Math.max(0, 1 - (fx.q - 0.55) / 0.45)
+        readonly property real f: fx.q * 0.7
+        readonly property real w2: fx.ww / 2
+        readonly property real h2: fx.wh / 2
+        readonly property real px: w2
+        readonly property real py: -h2 + fx.wh * f
+        readonly property real qx: w2 - fx.ww * f
+        readonly property real qy: -h2
+        readonly property real alpha: fx.q < 0.85 ? 1 : Math.max(0, 1 - (fx.q - 0.85) / 0.15)
 
-        // неподвижная половина
+        // оставшаяся часть листа (пятиугольник с вырезанным углом)
         Model {
             geometry: ProceduralMesh {
                 positions: [
-                    Qt.vector3d(-fx.ww / 2, -fx.wh / 2, 0),
-                    Qt.vector3d(fx.ww / 2, fx.wh / 2, 0),
-                    Qt.vector3d(-fx.ww / 2, fx.wh / 2, 0)
+                    Qt.vector3d(-curl.w2, curl.h2, 0),
+                    Qt.vector3d(curl.w2, curl.h2, 0),
+                    Qt.vector3d(curl.px, curl.py, 0),
+                    Qt.vector3d(curl.qx, curl.qy, 0),
+                    Qt.vector3d(-curl.w2, -curl.h2, 0)
                 ]
-                uv0s: [Qt.vector2d(0, 0), Qt.vector2d(1, 1), Qt.vector2d(0, 1)]
-                normals: [Qt.vector3d(0, 0, 1), Qt.vector3d(0, 0, 1), Qt.vector3d(0, 0, 1)]
-                indexes: [0, 1, 2]
+                uv0s: [
+                    Qt.vector2d(0, 1),
+                    Qt.vector2d(1, 1),
+                    Qt.vector2d(1, curl.f),
+                    Qt.vector2d(1 - curl.f, 0),
+                    Qt.vector2d(0, 0)
+                ]
+                normals: [
+                    Qt.vector3d(0, 0, 1), Qt.vector3d(0, 0, 1), Qt.vector3d(0, 0, 1),
+                    Qt.vector3d(0, 0, 1), Qt.vector3d(0, 0, 1)
+                ]
+                indexes: [0, 1, 2, 0, 2, 3, 0, 3, 4]
             }
             materials: PrincipledMaterial {
                 lighting: PrincipledMaterial.NoLighting
+                cullMode: Material.NoCulling
                 alphaMode: PrincipledMaterial.Blend
                 baseColorMap: Texture { source: fx.src }
-                baseColor: Qt.rgba(1, 1, 1, curl.fade)
+                baseColor: Qt.rgba(1, 1, 1, curl.alpha)
             }
         }
 
-        // загибающийся угол
+        // загнутый за страницу угол
         Node {
-            id: fold
+            position: Qt.vector3d(curl.qx, curl.qy, 0)
 
             readonly property var axis: {
-                const l = Math.sqrt(fx.ww * fx.ww + fx.wh * fx.wh) || 1;
-                return Qt.vector3d(fx.ww / l, fx.wh / l, 0);
+                const ax = curl.px - curl.qx;
+                const ay = curl.py - curl.qy;
+                const l = Math.sqrt(ax * ax + ay * ay) || 1;
+                return Qt.vector3d(ax / l, ay / l, 0);
             }
 
-            rotation: Quaternion.fromAxisAndAngle(fold.axis.x, fold.axis.y, fold.axis.z, 105 * fx.q)
+            rotation: Quaternion.fromAxisAndAngle(axis.x, axis.y, axis.z, 150 * (curl.f / 0.7))
 
             Model {
                 geometry: ProceduralMesh {
                     positions: [
-                        Qt.vector3d(-fx.ww / 2, -fx.wh / 2, 0),
-                        Qt.vector3d(fx.ww / 2, -fx.wh / 2, 0),
-                        Qt.vector3d(fx.ww / 2, fx.wh / 2, 0)
+                        Qt.vector3d(0, 0, 0),
+                        Qt.vector3d(curl.px - curl.qx, curl.py - curl.qy, 0),
+                        Qt.vector3d(curl.w2 - curl.qx, -curl.h2 - curl.qy, 0)
                     ]
-                    uv0s: [Qt.vector2d(0, 0), Qt.vector2d(1, 0), Qt.vector2d(1, 1)]
-                    normals: [Qt.vector3d(0, 0, 1), Qt.vector3d(0, 0, 1), Qt.vector3d(0, 0, 1)]
+                    uv0s: [
+                        Qt.vector2d(1 - curl.f, 0),
+                        Qt.vector2d(1, curl.f),
+                        Qt.vector2d(1, 0)
+                    ]
+                    normals: [
+                        Qt.vector3d(0, 0, 1), Qt.vector3d(0, 0, 1), Qt.vector3d(0, 0, 1)
+                    ]
                     indexes: [0, 1, 2]
                 }
                 materials: PrincipledMaterial {
                     lighting: PrincipledMaterial.NoLighting
+                    cullMode: Material.NoCulling
                     alphaMode: PrincipledMaterial.Blend
-                    baseColorMap: Texture { source: fx.src }
-                    baseColor: Qt.rgba(1, 1, 1, curl.fade)
-                }
-            }
-
-            Model {
-                geometry: ProceduralMesh {
-                    positions: [
-                        Qt.vector3d(-fx.ww / 2, -fx.wh / 2, -0.7),
-                        Qt.vector3d(fx.ww / 2, -fx.wh / 2, -0.7),
-                        Qt.vector3d(fx.ww / 2, fx.wh / 2, -0.7)
-                    ]
-                    uv0s: [Qt.vector2d(0, 0), Qt.vector2d(1, 0), Qt.vector2d(1, 1)]
-                    normals: [Qt.vector3d(0, 0, -1), Qt.vector3d(0, 0, -1), Qt.vector3d(0, 0, -1)]
-                    indexes: [0, 2, 1]
-                }
-                materials: PrincipledMaterial {
-                    lighting: PrincipledMaterial.NoLighting
-                    alphaMode: PrincipledMaterial.Blend
-                    baseColor: Qt.rgba(0.06, 0.06, 0.08, curl.fade)
+                    baseColor: Qt.rgba(0.08, 0.08, 0.10, curl.alpha)
                 }
             }
         }
