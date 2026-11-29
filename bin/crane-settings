@@ -40,7 +40,6 @@ EFFECTS = [
     ("vortex", "Vortex", "Закручивается вихрем"),
     ("pagecurl", "Page Curl", "Загибается за угол"),
     ("explode", "Взрыв", "Разлетается кусками PNG"),
-    ("booms", "Взрывы", "Пара взрывов, потом окно закрывается"),
 ]
 
 EFFECT_IDS = {e[0] for e in EFFECTS}

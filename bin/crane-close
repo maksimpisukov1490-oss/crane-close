@@ -19,11 +19,10 @@ from pathlib import Path
 
 CONFIG = Path.home() / ".config/quickshell/crane"
 SETTINGS = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "crane" / "config.json"
-EFFECTS = ["origami", "fade", "cube", "doors", "flip", "vortex", "pagecurl", "explode", "booms"]
+EFFECTS = ["origami", "fade", "cube", "doors", "flip", "vortex", "pagecurl", "explode"]
 DEFAULT_EFFECT = "origami"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "crane"
 CLOSE_DELAY = 0.24
-EFFECT_DELAYS = {"booms": 1.45}
 ROUNDING = 14
 
 
@@ -155,7 +154,7 @@ def main():
         close_window(address)
         return 0
 
-    time.sleep(EFFECT_DELAYS.get(effect, CLOSE_DELAY))
+    time.sleep(CLOSE_DELAY)
     close_window(address)
     return 0
 
