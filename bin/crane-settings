@@ -38,6 +38,8 @@ EFFECTS = [
     ("doors", "Doors", "Створки расходятся"),
     ("flip", "Flip", "Переворот карточкой"),
     ("vortex", "Vortex", "Закручивается вихрем"),
+    ("pagecurl", "Page Curl", "Загибается за угол"),
+    ("explode", "Взрыв", "Разлетается кусками PNG"),
 ]
 
 EFFECT_IDS = {e[0] for e in EFFECTS}
@@ -343,7 +345,7 @@ class SettingsApp(Adw.Application):
         Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.PREFER_DARK)
 
         win = Adw.ApplicationWindow(application=self, title="Закрытие окон")
-        win.set_default_size(1120, 700)
+        win.set_default_size(1120, 760)
 
         provider = Gtk.CssProvider()
         provider.load_from_data(CSS)

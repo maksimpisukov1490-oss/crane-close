@@ -118,6 +118,8 @@ PanelWindow {
         case "doors": return 1.70;
         case "flip": return 1.60;
         case "vortex": return 1.60;
+        case "pagecurl": return 1.90;
+        case "explode": return 1.90;
         default: return 2.15;
         }
     }
