@@ -120,6 +120,7 @@ PanelWindow {
         case "vortex": return 1.60;
         case "pagecurl": return 1.90;
         case "explode": return 1.90;
+        case "booms": return 1.85;
         default: return 2.15;
         }
     }
@@ -241,7 +242,77 @@ PanelWindow {
                     wh: animNode.wh
                     cx: animNode.wx + animNode.ww / 2 - win.width / 2
                     cy: win.height / 2 - (animNode.wy + animNode.wh / 2)
-                    visible: animNode.effect !== "origami"
+                    visible: animNode.effect !== "origami" && animNode.effect !== "booms"
+                }
+            }
+        }
+    }
+
+    // ---------- Взрывы ----------
+    Repeater {
+        model: anims
+
+        Item {
+            id: boomWrap
+
+            required property int index
+            required property real wx
+            required property real wy
+            required property real ww
+            required property real wh
+            required property real t
+            required property string path
+            required property string effect
+
+            visible: effect === "booms" && t < 1.9
+            x: wx
+            y: wy
+            width: ww
+            height: wh
+
+            Item {
+                id: boomScene
+
+                anchors.fill: parent
+                x: Math.sin(boomWrap.t * 55) * 6 * Math.max(0, 1 - boomWrap.t / 1.3)
+                y: Math.cos(boomWrap.t * 70) * 4 * Math.max(0, 1 - boomWrap.t / 1.3)
+                opacity: boomWrap.t < 1.42 ? 1 : Math.max(0, 1 - (boomWrap.t - 1.42) / 0.28)
+
+                Image {
+                    anchors.fill: parent
+                    source: "file://" + boomWrap.path
+                }
+
+                Image {
+                    readonly property int frame: Math.floor((boomWrap.t - 0.03) * 20)
+
+                    source: "assets/boom.png"
+                    visible: frame >= 0 && frame < 36
+                    sourceClipRect: {
+                        const f = Math.max(0, Math.min(35, frame));
+                        return Qt.rect((f % 6) * 400, Math.floor(f / 6) * 333, 400, 333);
+                    }
+                    width: boomWrap.ww * 0.58
+                    height: width * 333 / 400
+                    x: boomWrap.ww * 0.2 - width / 2
+                    y: boomWrap.wh * 0.62 - height / 2
+                    smooth: true
+                }
+
+                Image {
+                    readonly property int frame: Math.floor((boomWrap.t - 0.30) * 20)
+
+                    source: "assets/boom.png"
+                    visible: frame >= 0 && frame < 36
+                    sourceClipRect: {
+                        const f = Math.max(0, Math.min(35, frame));
+                        return Qt.rect((f % 6) * 400, Math.floor(f / 6) * 333, 400, 333);
+                    }
+                    width: boomWrap.ww * 0.52
+                    height: width * 333 / 400
+                    x: boomWrap.ww * 0.74 - width / 2
+                    y: boomWrap.wh * 0.36 - height / 2
+                    smooth: true
                 }
             }
         }
